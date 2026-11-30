@@ -5,7 +5,7 @@
 //   - the QuestStore only ever sees "no quests for you" responses, so the quest bar, member-list and
 //     activity-panel promos, profile quest cards and gift-inventory quests have nothing to render;
 //   - the Shop and Quests rows in the DM sidebar are never created;
-//   - the Discover page's Quests tab is filtered out;
+//   - the DM sidebar's Nitro Home row loses its offer badges, promo highlight and popovers;
 //   - quest share links in chat are no longer turned into quest embeds (they stay plain links).
 //
 // Each patch is all-or-nothing. If Discord's code changes so a patch no longer matches, that module
@@ -99,13 +99,19 @@
       ],
     },
     {
-      name: 'discover-quests-tab',
-      why: 'the Discover sidebar always filters out its Quests tab',
-      find: 'location:"GlobalDiscoverySidebar"',
+      name: 'nitro-tab-promos',
+      why: 'the Nitro Home row in the DM sidebar is a plain row: no offer badge, promo background or glow, and no promo popover',
+      find: 'location:"NitroTabButton"',
       replace: [
         {
-          match: /([\w$]+)!==([\w$]+)\.GlobalDiscoveryTab\.QUESTS\|\|![\w$]+/,
-          with: '$1!==$2.GlobalDiscoveryTab.QUESTS',
+          // The row's promo look: a background image and a gradient glow.
+          match: /showHoverGradient:[^,]+(,nitroHoverGradient:![01],)hoverGradientStart:[^,]+,hoverGradientMiddle:[^,]+,hoverGradientEnd:[^,]+,backgroundImageSrc:[\w$]+,/,
+          with: 'showHoverGradient:!1$1',
+        },
+        {
+          // The badge (OFFER, discounts, trials, NEW) and the popover or tooltip attached to the row.
+          match: /(children:)[\w$]+(\}\);return\(0,[\w$]+\.jsx\)\([\w$]+,\{popoverType:)[\w$]+/,
+          with: '$1null$2null',
         },
       ],
     },
